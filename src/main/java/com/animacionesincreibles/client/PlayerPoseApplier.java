@@ -82,7 +82,14 @@ public final class PlayerPoseApplier {
             ModelPart root = m.root();
             for (int k = 0; k < LAYER_NAMES.length; k++) {
                 if (root.hasChild(LAYER_NAMES[k])) {
-                    root.getChild(LAYER_NAMES[k]).copyFrom(parts[LAYER_OWNER[k]]);
+                   ModelPart layer = root.getChild(LAYER_NAMES[k]);
+ModelPart owner = parts[LAYER_OWNER[k]];
+layer.x = owner.x;
+layer.y = owner.y;
+layer.z = owner.z;
+layer.xRot = owner.xRot;
+layer.yRot = owner.yRot;
+layer.zRot = owner.zRot;
                 }
             }
         } catch (RuntimeException ex) {
