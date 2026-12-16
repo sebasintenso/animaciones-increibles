@@ -11,6 +11,16 @@ public final class AnimConfig {
      */
     public static final boolean APPLY_POSITIONS = false;
 
+    /**
+     * Cuando una animación inclina el hueso "body" (agacharse), en Bedrock los brazos y la cabeza son hijos del
+     * cuerpo y lo siguen. En Java son piezas sueltas, así que se emula la jerarquía: el cuerpo gira alrededor
+     * de la cadera y arrastra brazos y cabeza. Pon false para volver al comportamiento anterior.
+     */
+    public static final boolean EMULATE_BODY_HIERARCHY = true;
+
+    /** Altura de la cadera en píxeles (pivote de la inclinación del cuerpo). 12 = cadera. Prueba 0 si ves el cuerpo "despegado" de las piernas. */
+    public static final double HIP_PIVOT_Y = 12.0;
+
     /** Factor para convertir walkAnimationSpeed (0..1) de Minecraft a bloques/segundo de Bedrock. */
     public static final double GROUND_SPEED_FACTOR = 5.0;
 }

@@ -10,4 +10,6 @@ public final class Pose {
     public final boolean[] rotTouched = new boolean[Bone.COUNT];
     public final boolean[] rotAbsolute = new boolean[Bone.COUNT];
     public final boolean[] posTouched = new boolean[Bone.COUNT];
+    /** Si es true, pos[] ya está en ejes de Java y se aplica como reposo + pos (sustituye a vanilla). */
+    public final boolean[] posAbsolute = new boolean[Bone.COUNT];
 }

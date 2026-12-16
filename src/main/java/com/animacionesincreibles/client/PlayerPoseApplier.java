@@ -69,11 +69,18 @@ public final class PlayerPoseApplier {
                         part.xRot += x; part.yRot += y; part.zRot += z;
                     }
                 }
-                if (AnimConfig.APPLY_POSITIONS && pose.posTouched[i]) {
-                    // Bedrock: Y hacia arriba. Modelo de Java: Y hacia abajo.
-                    part.x += (float) pose.pos[i][0];
-                    part.y -= (float) pose.pos[i][1];
-                    part.z += (float) pose.pos[i][2];
+                if (pose.posTouched[i]) {
+                    if (pose.posAbsolute[i]) {
+                        // Ya en ejes de Java: reposo + desplazamiento (sustituye la posición de vanilla).
+                        part.x = (float) (b.restX + pose.pos[i][0]);
+                        part.y = (float) (b.restY + pose.pos[i][1]);
+                        part.z = (float) (b.restZ + pose.pos[i][2]);
+                    } else if (AnimConfig.APPLY_POSITIONS) {
+                        // Bedrock: Y hacia arriba. Modelo de Java: Y hacia abajo.
+                        part.x += (float) pose.pos[i][0];
+                        part.y -= (float) pose.pos[i][1];
+                        part.z += (float) pose.pos[i][2];
+                    }
                 }
             }
 
@@ -82,14 +89,14 @@ public final class PlayerPoseApplier {
             ModelPart root = m.root();
             for (int k = 0; k < LAYER_NAMES.length; k++) {
                 if (root.hasChild(LAYER_NAMES[k])) {
-                   ModelPart layer = root.getChild(LAYER_NAMES[k]);
-ModelPart owner = parts[LAYER_OWNER[k]];
-layer.x = owner.x;
-layer.y = owner.y;
-layer.z = owner.z;
-layer.xRot = owner.xRot;
-layer.yRot = owner.yRot;
-layer.zRot = owner.zRot;
+                    ModelPart layer = root.getChild(LAYER_NAMES[k]);
+                    ModelPart owner = parts[LAYER_OWNER[k]];
+                    layer.x = owner.x;
+                    layer.y = owner.y;
+                    layer.z = owner.z;
+                    layer.xRot = owner.xRot;
+                    layer.yRot = owner.yRot;
+                    layer.zRot = owner.zRot;
                 }
             }
         } catch (RuntimeException ex) {
