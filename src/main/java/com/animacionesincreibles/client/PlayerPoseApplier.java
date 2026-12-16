@@ -6,6 +6,7 @@ import com.animacionesincreibles.AnimConfig;
 import com.animacionesincreibles.anim.AnimationSolver;
 import com.animacionesincreibles.anim.BedrockAnimation;
 import com.animacionesincreibles.anim.Bone;
+import com.animacionesincreibles.anim.CapePose;
 import com.animacionesincreibles.anim.HandPose;
 import com.animacionesincreibles.anim.PlayerState;
 import com.animacionesincreibles.anim.Pose;
@@ -113,7 +114,7 @@ public final class PlayerPoseApplier {
 
     /**
      * La capa se dibuja con su propio modelo, que no sabe que el cuerpo se inclinó y se adelantó.
-     * Aquí se le suman esas diferencias (respecto al agachado normal de vanilla) para que siga la espalda.
+     * Aquí se coloca pegada a la espalda del cuerpo animado.
      */
     @SuppressWarnings("rawtypes")
     public static void applyCape(Model capeModel, AvatarRenderState state) {
@@ -127,23 +128,22 @@ public final class PlayerPoseApplier {
             ModelPart root = capeModel.root();
             if (!root.hasChild("cape")) return;
             ModelPart cape = root.getChild("cape");
-            // Estado del cuerpo en vanilla (el modelo de la capa también es un HumanoidModel y ya trae el agachado de vanilla).
-            double vanillaY = AnimConfig.VANILLA_CROUCH_DROP_PX;
-            double vanillaZ = 0;
-            double vanillaRotDeg = AnimConfig.VANILLA_CROUCH_LEAN_DEG;
-            if (capeModel instanceof HumanoidModel<?> hm) {
-                vanillaY = hm.body.y;
-                vanillaZ = hm.body.z;
-                vanillaRotDeg = Math.toDegrees(hm.body.xRot);
-            }
-            // Dónde queda el cuerpo con la animación del JSON.
-            double newY = Bone.BODY.restY + pose.pos[b][1];
-            double newZ = Bone.BODY.restZ + pose.pos[b][2];
-            double newRotDeg = pose.rot[b][0];
-            // La capa sigue la diferencia entre el cuerpo animado y el cuerpo de vanilla.
-            cape.y += (float) (newY - vanillaY);
-            cape.z += (float) (newZ - vanillaZ + AnimConfig.CAPE_EXTRA_BACK_PX);
-            cape.xRot += (float) Math.toRadians((newRotDeg - vanillaRotDeg) * AnimConfig.CAPE_ROT_SIGN);
+            // Se descarta el agachado de vanilla de la capa y se pega al cuerpo animado (la capa cuelga de la espalda).
+            cape.resetPose();
+            double[] r = CapePose.solve(
+                    new double[] {cape.x, cape.y, cape.z},
+                    new double[] {cape.xRot, cape.yRot, cape.zRot},
+                    Bone.BODY.restY + pose.pos[b][1],
+                    Bone.BODY.restZ + pose.pos[b][2],
+                    Math.toRadians(pose.rot[b][0]),
+                    Math.toRadians(AnimConfig.CAPE_FLARE_DEG),
+                    AnimConfig.CAPE_EXTRA_BACK_PX);
+            cape.x = (float) r[0];
+            cape.y = (float) r[1];
+            cape.z = (float) r[2];
+            cape.xRot = (float) r[3];
+            cape.yRot = (float) r[4];
+            cape.zRot = (float) r[5];
         } catch (RuntimeException ex) {
             failed = true;
             LOGGER.error("animaciones increibles: error ajustando la capa, se desactivan hasta reiniciar", ex);

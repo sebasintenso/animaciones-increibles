@@ -28,15 +28,11 @@ public final class AnimConfig {
      */
     public static final double SNEAK_HEAD_TILT_DEG = 20.0;
 
-    /** Ajuste fino de la capa al agacharse: píxeles extra hacia atrás (positivo = más separada de la espalda). */
+    /** Capa al agacharse: grados que se separa el borde de abajo de la capa de la espalda (0 = totalmente pegada al torso). */
+    public static final double CAPE_FLARE_DEG = 3.0;
+
+    /** Capa al agacharse: píxeles extra hacia atrás (positivo = más separada de la espalda, negativo = más metida). */
     public static final double CAPE_EXTRA_BACK_PX = 0.0;
-
-    /** Sentido en que la capa gira con la inclinación del cuerpo. Si la ves separarse de la espalda, prueba con 1.0. */
-    public static final double CAPE_ROT_SIGN = -1.0;
-
-    /** Inclinación (grados) y bajada (px) del cuerpo al agacharse en vanilla; la capa se corrige respecto a estos valores. */
-    public static final double VANILLA_CROUCH_LEAN_DEG = 28.6;
-    public static final double VANILLA_CROUCH_DROP_PX = 3.2;
 
     /** Factor para convertir walkAnimationSpeed (0..1) de Minecraft a bloques/segundo de Bedrock. */
     public static final double GROUND_SPEED_FACTOR = 5.0;
