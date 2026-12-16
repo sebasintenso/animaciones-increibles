@@ -6,6 +6,7 @@
   "description": "Animaciones de personaje en formato Bedrock (.animation.json con Molang) para el jugador de Minecraft. Compatible con skins custom y capas.",
   "authors": ["Tu nombre"],
   "license": "MIT",
+  "icon": "assets/animaciones_increibles/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["com.animacionesincreibles.client.AnimacionesIncreiblesClient"]

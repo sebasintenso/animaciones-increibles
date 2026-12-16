@@ -22,18 +22,14 @@ public final class AnimConfig {
     public static final double HIP_PIVOT_Y = 12.0;
 
     /**
-     * Grados que la cabeza se inclina hacia adelante al agacharse, ENCIMA de lo que dice el JSON
-     * (en el JSON la cabeza queda casi recta: body 25.5 menos head_scale 25). 0 = exactamente el JSON.
-     * Más = cabeza más agachada, menos = más recta.
+     * Cabeza al agacharse: la cabeza hereda la rotación del cuerpo (cuerpo * mirada), como en el mod de referencia.
+     * Aquí puedes sumar grados EXTRA de inclinación hacia adelante (0 = solo lo que hereda del torso).
      */
-    public static final double SNEAK_HEAD_TILT_DEG = 35.0;
+    public static final double SNEAK_HEAD_EXTRA_TILT_DEG = 0.0;
 
-    /**
-     * Cabeza al agacharse: píxeles que se adelanta (hacia donde mira) y que baja el pivote de la cabeza,
-     * para que siga la línea del cuello inclinado y no se vea hundida hacia atrás.
-     */
-    public static final double SNEAK_HEAD_FORWARD_PX = 1.5;
-    public static final double SNEAK_HEAD_DOWN_PX = 1.0;
+    /** Cabeza al agacharse: píxeles extra hacia adelante y hacia abajo del pivote de la cabeza (0 = sigue al cuello tal cual). */
+    public static final double SNEAK_HEAD_FORWARD_PX = 0.0;
+    public static final double SNEAK_HEAD_DOWN_PX = 0.0;
 
     /**
      * Capa al agacharse: anclaje de la capa a lo largo de la espalda, en píxeles. Negativo = sube hacia los hombros/cuello,

@@ -7,10 +7,13 @@ import com.animacionesincreibles.anim.AnimationSolver;
 import com.animacionesincreibles.anim.BedrockAnimation;
 import com.animacionesincreibles.anim.Bone;
 import com.animacionesincreibles.anim.CapePose;
+import com.animacionesincreibles.anim.CrouchBlend;
 import com.animacionesincreibles.anim.HandPose;
 import com.animacionesincreibles.anim.PlayerState;
 import com.animacionesincreibles.anim.Pose;
 import java.util.Map;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.Model;
@@ -41,8 +44,12 @@ public final class PlayerPoseApplier {
             PlayerState st = buildState(state);
 
             Pose pose = AnimationSolver.solve(lib, st);
+            double ease = crouchEase(state, st);
+            if (pose.headFollowsBody && ease < 1.0) pose.blendCrouch(ease);
 
             HumanoidModel<?> m = model;
+            // Mirada de vanilla (pitch/yaw) antes de tocar nada: se compone con la rotación del cuerpo más abajo.
+            float lookX = m.head.xRot, lookY = m.head.yRot, lookZ = m.head.zRot;
             ModelPart[] parts = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
             for (Bone b : Bone.values()) {
                 int i = b.ordinal();
@@ -72,6 +79,16 @@ public final class PlayerPoseApplier {
                 }
             }
 
+            // Cabeza al agacharse: rotación final = rotación del cuerpo * mirada de vanilla (composición de cuaterniones).
+            if (pose.headFollowsBody) {
+                Quaternionf torso = new Quaternionf().rotationZYX(m.body.zRot, m.body.yRot, m.body.xRot);
+                Quaternionf look = new Quaternionf().rotationZYX(lookZ, lookY, lookX);
+                Vector3f euler = torso.mul(look).getEulerAnglesZYX(new Vector3f());
+                m.head.xRot = euler.x + (float) Math.toRadians(AnimConfig.SNEAK_HEAD_EXTRA_TILT_DEG * ease);
+                m.head.yRot = euler.y;
+                m.head.zRot = euler.z;
+            }
+
             // Capas de la skin (jacket, mangas, pantalones, hat): si son hijas del hueso ya siguen solas.
             // Si en esta versión son partes sueltas de la raíz, se copia la transformación del hueso.
             ModelPart root = m.root();
@@ -91,6 +108,46 @@ public final class PlayerPoseApplier {
             failed = true;
             LOGGER.error("animaciones increibles: error aplicando animaciones, se desactivan hasta reiniciar", ex);
         }
+    }
+
+    // ------------------------------------------------------------------ entrada suave al agacharse
+    private static java.lang.reflect.Field idField;
+    private static boolean idLookedUp;
+
+    /** Identificador del jugador en el render state (campo "id", si existe); 0 si no se encuentra. */
+    private static int playerKey(Object state) {
+        if (!idLookedUp) {
+            idLookedUp = true;
+            for (Class<?> c = state.getClass(); c != null && idField == null; c = c.getSuperclass()) {
+                try {
+                    java.lang.reflect.Field f = c.getDeclaredField("id");
+                    if (f.getType() == int.class) {
+                        f.setAccessible(true);
+                        idField = f;
+                    }
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    // sin campo "id" en esta clase: se sigue buscando en la superclase
+                }
+            }
+        }
+        if (idField != null) {
+            try {
+                return idField.getInt(state);
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // se usa la clave por defecto
+            }
+        }
+        return 0;
+    }
+
+    /** 0..1: cuánto de la pose de agachado se aplica (0.5 s con curva de frenado desde que se agacha). 1 si no está agachado. */
+    private static double crouchEase(AvatarRenderState state, PlayerState st) {
+        int key = playerKey(state);
+        if (!st.crouching) {
+            CrouchBlend.reset(key);
+            return 1.0;
+        }
+        return CrouchBlend.progress(key, System.nanoTime());
     }
 
     private static PlayerState buildState(AvatarRenderState state) {
@@ -122,7 +179,10 @@ public final class PlayerPoseApplier {
         try {
             Map<String, BedrockAnimation> lib = AnimationLibrary.get();
             if (lib.isEmpty()) return;
-            Pose pose = AnimationSolver.solve(lib, buildState(state));
+            PlayerState st = buildState(state);
+            Pose pose = AnimationSolver.solve(lib, st);
+            double ease = crouchEase(state, st);
+            if (pose.headFollowsBody && ease < 1.0) pose.blendCrouch(ease);
             int b = Bone.BODY.ordinal();
             if (!pose.posAbsolute[b]) return; // la animación no mueve el cuerpo con el rig: no hay nada que corregir
             ModelPart root = capeModel.root();

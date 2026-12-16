@@ -120,7 +120,6 @@ public final class AnimationSolver {
         double[] root = toJava(vec(anim, "root", false, env, tmp));
         double[] bodyPos = toJava(vec(anim, "body", false, env, tmp));
         double[] hsPos = toJava(vec(anim, "head_scale", false, env, tmp));
-        double[] hsRot = vec(anim, "head_scale", true, env, tmp);
         double[] bodyRot = pose.rot[Bone.BODY.ordinal()].clone();
 
         double th = Math.toRadians(bodyRot[0]);
@@ -152,14 +151,13 @@ public final class AnimationSolver {
             pose.posTouched[i] = true;
             pose.posAbsolute[i] = true;
 
-            // rotaciones heredadas del cuerpo (y de head_scale para la cabeza)
-            if (b != Bone.BODY) {
-                for (int k = 0; k < 3; k++) {
-                    pose.rot[i][k] += bodyRot[k] + (b == Bone.HEAD ? hsRot[k] : 0);
-                }
-                if (b == Bone.HEAD) pose.rot[i][0] += AnimConfig.SNEAK_HEAD_TILT_DEG;
+            // rotaciones heredadas del cuerpo. La cabeza no se toca aquí: el aplicador compone cuerpo * mirada
+            // (así la cabeza se inclina con el torso y sigue mirando hacia donde apunta el jugador).
+            if (b != Bone.BODY && b != Bone.HEAD) {
+                for (int k = 0; k < 3; k++) pose.rot[i][k] += bodyRot[k];
                 pose.rotTouched[i] = true;
             }
         }
+        pose.headFollowsBody = true;
     }
 }
