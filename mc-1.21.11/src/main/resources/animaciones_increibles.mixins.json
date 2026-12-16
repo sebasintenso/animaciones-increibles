@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.animacionesincreibles.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HumanoidModelMixin",
+    "PlayerCapeModelMixin",
+    "PlayerModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

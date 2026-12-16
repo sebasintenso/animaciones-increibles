@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "animaciones_increibles",
+  "version": "${version}",
+  "name": "animaciones increibles",
+  "description": "Animaciones de personaje en formato Bedrock (.animation.json con Molang) para el jugador de Minecraft. Compatible con skins custom y capas.",
+  "authors": ["Tu nombre"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.animacionesincreibles.client.AnimacionesIncreiblesClient"]
+  },
+  "mixins": [
+    { "config": "animaciones_increibles.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

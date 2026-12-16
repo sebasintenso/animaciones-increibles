@@ -32,6 +32,10 @@ public final class AnimConfig {
     /** Grados extra que la cabeza se mete hacia el pecho. Más = cabeza más metida. */
     public static final double SNEAK_HEAD_TUCK_DEG = 10.0;
 
+    /** Inclinación (grados) y bajada (px) del cuerpo al agacharse en vanilla; la capa se corrige respecto a estos valores. */
+    public static final double VANILLA_CROUCH_LEAN_DEG = 28.6;
+    public static final double VANILLA_CROUCH_DROP_PX = 3.2;
+
     /** Factor para convertir walkAnimationSpeed (0..1) de Minecraft a bloques/segundo de Bedrock. */
     public static final double GROUND_SPEED_FACTOR = 5.0;
 }
