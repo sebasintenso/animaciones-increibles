@@ -21,6 +21,17 @@ public final class AnimConfig {
     /** Altura de la cadera en píxeles (pivote de la inclinación del cuerpo). 12 = cadera. Prueba 0 si ves el cuerpo "despegado" de las piernas. */
     public static final double HIP_PIVOT_Y = 12.0;
 
+    // ---- Ajustes finos de la postura al agacharse (solo si EMULATE_BODY_HIERARCHY es true) ----
+
+    /** Grados EXTRA de inclinación del cuerpo hacia adelante, sumados a los del JSON. Más = más doblado. 0 = exactamente el JSON. */
+    public static final double SNEAK_EXTRA_LEAN_DEG = 10.0;
+
+    /** Píxeles que baja el torso, la cabeza y los brazos (las piernas no se mueven). Más = más agachado. */
+    public static final double SNEAK_TORSO_DROP_PX = 2.0;
+
+    /** Grados extra que la cabeza se mete hacia el pecho. Más = cabeza más metida. */
+    public static final double SNEAK_HEAD_TUCK_DEG = 10.0;
+
     /** Factor para convertir walkAnimationSpeed (0..1) de Minecraft a bloques/segundo de Bedrock. */
     public static final double GROUND_SPEED_FACTOR = 5.0;
 }
