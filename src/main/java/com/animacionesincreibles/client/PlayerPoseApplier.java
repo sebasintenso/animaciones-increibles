@@ -127,9 +127,23 @@ public final class PlayerPoseApplier {
             ModelPart root = capeModel.root();
             if (!root.hasChild("cape")) return;
             ModelPart cape = root.getChild("cape");
-            cape.y += (float) (pose.pos[b][1] - AnimConfig.VANILLA_CROUCH_DROP_PX);
-            cape.z += (float) pose.pos[b][2];
-            cape.xRot += (float) Math.toRadians(pose.rot[b][0] - AnimConfig.VANILLA_CROUCH_LEAN_DEG);
+            // Estado del cuerpo en vanilla (el modelo de la capa también es un HumanoidModel y ya trae el agachado de vanilla).
+            double vanillaY = AnimConfig.VANILLA_CROUCH_DROP_PX;
+            double vanillaZ = 0;
+            double vanillaRotDeg = AnimConfig.VANILLA_CROUCH_LEAN_DEG;
+            if (capeModel instanceof HumanoidModel<?> hm) {
+                vanillaY = hm.body.y;
+                vanillaZ = hm.body.z;
+                vanillaRotDeg = Math.toDegrees(hm.body.xRot);
+            }
+            // Dónde queda el cuerpo con la animación del JSON.
+            double newY = Bone.BODY.restY + pose.pos[b][1];
+            double newZ = Bone.BODY.restZ + pose.pos[b][2];
+            double newRotDeg = pose.rot[b][0];
+            // La capa sigue la diferencia entre el cuerpo animado y el cuerpo de vanilla.
+            cape.y += (float) (newY - vanillaY);
+            cape.z += (float) (newZ - vanillaZ + AnimConfig.CAPE_EXTRA_BACK_PX);
+            cape.xRot += (float) Math.toRadians((newRotDeg - vanillaRotDeg) * AnimConfig.CAPE_ROT_SIGN);
         } catch (RuntimeException ex) {
             failed = true;
             LOGGER.error("animaciones increibles: error ajustando la capa, se desactivan hasta reiniciar", ex);

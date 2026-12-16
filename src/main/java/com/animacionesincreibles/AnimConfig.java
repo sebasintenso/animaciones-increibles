@@ -21,6 +21,19 @@ public final class AnimConfig {
     /** Altura de la cadera en píxeles (pivote de la inclinación del cuerpo). 12 = cadera. Prueba 0 si ves el cuerpo "despegado" de las piernas. */
     public static final double HIP_PIVOT_Y = 12.0;
 
+    /**
+     * Grados que la cabeza se inclina hacia adelante al agacharse, ENCIMA de lo que dice el JSON
+     * (en el JSON la cabeza queda casi recta: body 25.5 menos head_scale 25). 0 = exactamente el JSON.
+     * Más = cabeza más agachada, menos = más recta.
+     */
+    public static final double SNEAK_HEAD_TILT_DEG = 20.0;
+
+    /** Ajuste fino de la capa al agacharse: píxeles extra hacia atrás (positivo = más separada de la espalda). */
+    public static final double CAPE_EXTRA_BACK_PX = 0.0;
+
+    /** Sentido en que la capa gira con la inclinación del cuerpo. Si la ves separarse de la espalda, prueba con 1.0. */
+    public static final double CAPE_ROT_SIGN = -1.0;
+
     /** Inclinación (grados) y bajada (px) del cuerpo al agacharse en vanilla; la capa se corrige respecto a estos valores. */
     public static final double VANILLA_CROUCH_LEAN_DEG = 28.6;
     public static final double VANILLA_CROUCH_DROP_PX = 3.2;

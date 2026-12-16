@@ -155,6 +155,7 @@ public final class AnimationSolver {
                 for (int k = 0; k < 3; k++) {
                     pose.rot[i][k] += bodyRot[k] + (b == Bone.HEAD ? hsRot[k] : 0);
                 }
+                if (b == Bone.HEAD) pose.rot[i][0] += AnimConfig.SNEAK_HEAD_TILT_DEG;
                 pose.rotTouched[i] = true;
             }
         }
