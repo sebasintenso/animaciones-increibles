@@ -1,0 +1,93 @@
+package com.animacionesincreibles.client;
+
+import static com.animacionesincreibles.AnimacionesIncreibles.LOGGER;
+
+import com.animacionesincreibles.AnimConfig;
+import com.animacionesincreibles.anim.AnimationSolver;
+import com.animacionesincreibles.anim.BedrockAnimation;
+import com.animacionesincreibles.anim.Bone;
+import com.animacionesincreibles.anim.HandPose;
+import com.animacionesincreibles.anim.PlayerState;
+import com.animacionesincreibles.anim.Pose;
+import java.util.Map;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.HumanoidArm;
+
+/**
+ * Aplica la pose calculada sobre el PlayerModel de Minecraft.
+ * Solo se tocan rotaciones de ModelPart: la textura (skin custom, capas, mangas, pantalones, sombrero)
+ * no se toca, así que cualquier skin o resource pack sigue funcionando igual.
+ */
+public final class PlayerPoseApplier {
+    private static boolean failed = false;
+
+    private PlayerPoseApplier() {}
+
+    // Capa de la skin y el hueso del que depende (índices de Bone): hat->head, jacket->body, mangas->brazos, pantalones->piernas.
+    private static final String[] LAYER_NAMES = {"hat", "jacket", "right_sleeve", "left_sleeve", "right_pants", "left_pants"};
+    private static final int[] LAYER_OWNER = {0, 1, 2, 3, 4, 5};
+
+    public static void apply(PlayerModel model, AvatarRenderState state) {
+        if (failed) return;
+        try {
+            Map<String, BedrockAnimation> lib = AnimationLibrary.get();
+            if (lib.isEmpty()) return;
+
+            PlayerState st = new PlayerState();
+            st.animTime = state.ageInTicks / 20.0;
+            st.pitch = state.xRot;
+            st.yaw = state.yRot;
+            st.groundSpeed = state.walkAnimationSpeed * AnimConfig.GROUND_SPEED_FACTOR;
+            st.sleeping = state.pose == net.minecraft.world.entity.Pose.SLEEPING;
+            st.fallFlying = state.isFallFlying;
+            st.swimming = state.isVisuallySwimming;
+            st.passenger = state.isPassenger;
+            st.crouching = state.isCrouching;
+            st.usingItem = state.isUsingItem;
+            st.rightHand = HandPose.fromVanilla(state.rightArmPose.name());
+            st.leftHand = HandPose.fromVanilla(state.leftArmPose.name());
+            st.attackProgress = state.attackTime;
+            st.attackRight = state.attackArm == HumanoidArm.RIGHT;
+
+            Pose pose = AnimationSolver.solve(lib, st);
+
+            HumanoidModel<AvatarRenderState> m = model;
+            ModelPart[] parts = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+            for (Bone b : Bone.values()) {
+                int i = b.ordinal();
+                ModelPart part = parts[i];
+                if (pose.rotTouched[i]) {
+                    float x = (float) Math.toRadians(pose.rot[i][0]);
+                    float y = (float) Math.toRadians(pose.rot[i][1]);
+                    float z = (float) Math.toRadians(pose.rot[i][2]);
+                    if (pose.rotAbsolute[i]) {
+                        part.xRot = x; part.yRot = y; part.zRot = z;
+                    } else {
+                        part.xRot += x; part.yRot += y; part.zRot += z;
+                    }
+                }
+                if (AnimConfig.APPLY_POSITIONS && pose.posTouched[i]) {
+                    // Bedrock: Y hacia arriba. Modelo de Java: Y hacia abajo.
+                    part.x += (float) pose.pos[i][0];
+                    part.y -= (float) pose.pos[i][1];
+                    part.z += (float) pose.pos[i][2];
+                }
+            }
+
+            // Capas de la skin (jacket, mangas, pantalones, hat): si son hijas del hueso ya siguen solas.
+            // Si en esta versión son partes sueltas de la raíz, se copia la transformación del hueso.
+            ModelPart root = m.root();
+            for (int k = 0; k < LAYER_NAMES.length; k++) {
+                if (root.hasChild(LAYER_NAMES[k])) {
+                    root.getChild(LAYER_NAMES[k]).copyFrom(parts[LAYER_OWNER[k]]);
+                }
+            }
+        } catch (RuntimeException ex) {
+            failed = true;
+            LOGGER.error("animaciones increibles: error aplicando animaciones, se desactivan hasta reiniciar", ex);
+        }
+    }
+}
