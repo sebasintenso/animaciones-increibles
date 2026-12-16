@@ -121,7 +121,6 @@ public final class AnimationSolver {
         double[] bodyPos = toJava(vec(anim, "body", false, env, tmp));
         double[] hsPos = toJava(vec(anim, "head_scale", false, env, tmp));
         double[] hsRot = vec(anim, "head_scale", true, env, tmp);
-        pose.rot[Bone.BODY.ordinal()][0] += AnimConfig.SNEAK_EXTRA_LEAN_DEG;
         double[] bodyRot = pose.rot[Bone.BODY.ordinal()].clone();
 
         double th = Math.toRadians(bodyRot[0]);
@@ -143,7 +142,7 @@ public final class AnimationSolver {
             double dy = b.restY - hip;          // distancia vertical a la cadera (negativa = por encima)
             double orbitY = hip + dy * cos - b.restY;
             double orbitZ = dy * sin;
-            double[] off = {root[0] + bodyPos[0], root[1] + bodyPos[1] + orbitY + AnimConfig.SNEAK_TORSO_DROP_PX, root[2] + bodyPos[2] + orbitZ};
+            double[] off = {root[0] + bodyPos[0], root[1] + bodyPos[1] + orbitY, root[2] + bodyPos[2] + orbitZ};
             if (b == Bone.HEAD) {
                 off[0] += hsPos[0]; off[1] += hsPos[1]; off[2] += hsPos[2];
             }
@@ -156,7 +155,6 @@ public final class AnimationSolver {
                 for (int k = 0; k < 3; k++) {
                     pose.rot[i][k] += bodyRot[k] + (b == Bone.HEAD ? hsRot[k] : 0);
                 }
-                if (b == Bone.HEAD) pose.rot[i][0] += AnimConfig.SNEAK_HEAD_TUCK_DEG;
                 pose.rotTouched[i] = true;
             }
         }
