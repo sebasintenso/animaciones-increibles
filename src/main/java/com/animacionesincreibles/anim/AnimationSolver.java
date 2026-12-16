@@ -145,6 +145,8 @@ public final class AnimationSolver {
             double[] off = {root[0] + bodyPos[0], root[1] + bodyPos[1] + orbitY, root[2] + bodyPos[2] + orbitZ};
             if (b == Bone.HEAD) {
                 off[0] += hsPos[0]; off[1] += hsPos[1]; off[2] += hsPos[2];
+                off[1] += AnimConfig.SNEAK_HEAD_DOWN_PX;       // más abajo (Y de Java: positivo = abajo)
+                off[2] -= AnimConfig.SNEAK_HEAD_FORWARD_PX;    // más adelante (Z de Java: negativo = adelante)
             }
             for (int k = 0; k < 3; k++) pose.pos[i][k] = off[k];
             pose.posTouched[i] = true;

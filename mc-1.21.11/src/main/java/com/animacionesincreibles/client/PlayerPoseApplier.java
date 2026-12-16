@@ -131,7 +131,7 @@ public final class PlayerPoseApplier {
             // Se descarta el agachado de vanilla de la capa y se pega al cuerpo animado (la capa cuelga de la espalda).
             cape.resetPose();
             double[] r = CapePose.solve(
-                    new double[] {cape.x, cape.y, cape.z},
+                    new double[] {cape.x, cape.y + AnimConfig.CAPE_PIVOT_Y_PX, cape.z},
                     new double[] {cape.xRot, cape.yRot, cape.zRot},
                     Bone.BODY.restY + pose.pos[b][1],
                     Bone.BODY.restZ + pose.pos[b][2],

@@ -26,10 +26,23 @@ public final class AnimConfig {
      * (en el JSON la cabeza queda casi recta: body 25.5 menos head_scale 25). 0 = exactamente el JSON.
      * Más = cabeza más agachada, menos = más recta.
      */
-    public static final double SNEAK_HEAD_TILT_DEG = 20.0;
+    public static final double SNEAK_HEAD_TILT_DEG = 35.0;
+
+    /**
+     * Cabeza al agacharse: píxeles que se adelanta (hacia donde mira) y que baja el pivote de la cabeza,
+     * para que siga la línea del cuello inclinado y no se vea hundida hacia atrás.
+     */
+    public static final double SNEAK_HEAD_FORWARD_PX = 1.5;
+    public static final double SNEAK_HEAD_DOWN_PX = 1.0;
+
+    /**
+     * Capa al agacharse: anclaje de la capa a lo largo de la espalda, en píxeles. Negativo = sube hacia los hombros/cuello,
+     * positivo = baja. Si el borde de arriba de la capa nace a mitad del torso, hay que subirlo (negativo, ~ -6).
+     */
+    public static final double CAPE_PIVOT_Y_PX = -6.0;
 
     /** Capa al agacharse: grados que se separa el borde de abajo de la capa de la espalda (0 = totalmente pegada al torso). */
-    public static final double CAPE_FLARE_DEG = 3.0;
+    public static final double CAPE_FLARE_DEG = 0.0;
 
     /** Capa al agacharse: píxeles extra hacia atrás (positivo = más separada de la espalda, negativo = más metida). */
     public static final double CAPE_EXTRA_BACK_PX = 0.0;
