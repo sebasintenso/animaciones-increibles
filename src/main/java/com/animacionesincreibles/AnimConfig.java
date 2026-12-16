@@ -21,6 +21,9 @@ public final class AnimConfig {
     /** Altura de la cadera en píxeles (pivote de la inclinación del cuerpo). 12 = cadera. Prueba 0 si ves el cuerpo "despegado" de las piernas. */
     public static final double HIP_PIVOT_Y = 12.0;
 
+    /** Transición suave de 0.5 s al agacharse. false = la pose de agachado se aplica de golpe (sin transición). */
+    public static final boolean SNEAK_ENTER_TRANSITION = false;
+
     /**
      * Cabeza al agacharse: la cabeza hereda la rotación del cuerpo (cuerpo * mirada), como en el mod de referencia.
      * Aquí puedes sumar grados EXTRA de inclinación hacia adelante (0 = solo lo que hereda del torso).
@@ -41,7 +44,7 @@ public final class AnimConfig {
     public static final double CAPE_FLARE_DEG = 0.0;
 
     /** Capa al agacharse: píxeles extra hacia atrás (positivo = más separada de la espalda, negativo = más metida). */
-    public static final double CAPE_EXTRA_BACK_PX = 0.0;
+    public static final double CAPE_EXTRA_BACK_PX = -2.5;
 
     /** Factor para convertir walkAnimationSpeed (0..1) de Minecraft a bloques/segundo de Bedrock. */
     public static final double GROUND_SPEED_FACTOR = 5.0;

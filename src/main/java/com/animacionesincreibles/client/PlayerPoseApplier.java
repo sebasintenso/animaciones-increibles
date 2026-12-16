@@ -142,6 +142,7 @@ public final class PlayerPoseApplier {
 
     /** 0..1: cuánto de la pose de agachado se aplica (0.5 s con curva de frenado desde que se agacha). 1 si no está agachado. */
     private static double crouchEase(AvatarRenderState state, PlayerState st) {
+        if (!AnimConfig.SNEAK_ENTER_TRANSITION) return 1.0;
         int key = playerKey(state);
         if (!st.crouching) {
             CrouchBlend.reset(key);
