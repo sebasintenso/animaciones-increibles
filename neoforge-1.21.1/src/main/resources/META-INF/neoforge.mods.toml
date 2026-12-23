@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "veryrareanimations"
+version = "${version}"
+displayName = "VeryRareAnimations"
+description = '''animaciones que queria dsd hace tiempo lol'''
+logoFile = "icon.png"
+
+[[mixins]]
+config = "veryrareanimations.mixins.json"
+
+[[dependencies.veryrareanimations]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.veryrareanimations]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "CLIENT"
