@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "veryrareanimations",
+  "version": "${version}",
+  "name": "VeryRareAnimations",
+  "description": "animaciones que queria dsd hace tiempo lol",
+  "license": "MIT",
+  "icon": "assets/veryrareanimations/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.veryrareanimations.client.VeryRareAnimationsClient"]
+  },
+  "mixins": [
+    { "config": "veryrareanimations.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
